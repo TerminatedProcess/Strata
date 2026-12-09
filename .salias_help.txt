@@ -1,0 +1,17 @@
+SETUP
+  install           Refresh Python deps in .venv
+  build             Rebuild engine from source (no model start)
+  update            gitupdate from upstream + engine/deps/settings
+  resetup           Change model/settings (./setup.sh --setup)
+
+SERVER (strata.service, port STRATA_PORT)
+  run               Start the service
+  sstart/sstop      Start / stop the service
+  srestart          Restart the service
+  sstatus           Service status
+  slog / slogf      Last 50 log lines / follow log
+  open              Open web app in browser
+
+DEV
+  mock              API server with mock engine on :8095
+  utest [module]    Python tests (all, or e.g. serve.test_server)
