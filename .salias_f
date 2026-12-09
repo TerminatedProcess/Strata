@@ -43,6 +43,25 @@ alias srestart='systemctl --user restart strata'
 alias sstatus='systemctl --user status strata --no-pager'
 alias slog='journalctl --user -u strata --no-pager -n 50'
 alias slogf='journalctl --user -u strata -f'
+# model: which run config strata.service serves (one at a time: both need most of the RAM).
+# The unit reads STRATA_CONFIG from ~/.config/strata/active.env.
+function model
+    set -l envf ~/.config/strata/active.env
+    switch "$argv[1]"
+        case qwen4
+            set cfg ~/.local/state/strata/launch/gsq-rco-iq3_xxs-64k.json
+        case flash
+            set cfg (pwd)/terminal/strata-iq2_xs.json
+        case ''
+            grep STRATA_CONFIG $envf
+            return
+        case '*'
+            echo "usage: model [qwen4|flash]"; return 1
+    end
+    printf '# Which Strata run config strata.service serves. Switch with the Strata salias `model` command.\nSTRATA_CONFIG=%s\n' $cfg > $envf
+    echo "strata.service -> $cfg"
+    systemctl --user is-active --quiet strata; and systemctl --user restart strata; and echo "restarted"
+end
 alias open='xdg-open http://127.0.0.1:$STRATA_PORT'
 # Foreground run, same as the unit plus --open (hidden from help)
 alias runfg='./terminal/run-iq2_xs.sh'

@@ -46,10 +46,20 @@ Project shell commands (`install`, `build`, `update`, `run`, `utest`, `check`, `
   Update with `update` (salias: gitupdate, then `setup.sh --update`, restarts the unit if it was running).
   `backup/main-pre-upstream-2026-10-03` (local only) holds the pre-0.2.16 fork whose history upstream rewrote.
 - Runs as systemd user unit `strata.service` (Manual Start, never enabled), PortHub lease `8891 strata`, in the
-  Service Dashboard's `llm-gateways` group. The unit runs the same command as `terminal/run-iq2_xs.sh` minus
-  `--open`; unit file is `~/.config/fish/systemd/user/strata.service`.
-- Model: `--family qwen --model IQ2_XS`, vision on, context 65536; config `terminal/strata-iq2_xs.json`, model
-  files in `/mnt/llm/Strata-data`. Change settings with `./setup.sh --setup ...`, then restart the unit.
+  Service Dashboard's `llm-gateways` group. Unit file `~/.config/fish/systemd/user/strata.service` runs
+  `terminal/serve/server.py --config ${STRATA_CONFIG}`; `~/.config/strata/active.env` picks the config. Switch with
+  salias `model qwen4|flash` (one model at a time, both need most of the RAM).
+- **qwen4** (default since 2026-12-08): custom build "Qwen4 35B Uncensored IQ3_XXS" run as `qwen4-35b-a3b`
+  `GSQ-RCO-IQ3_XXS`, 64K context, vision on, ~160 tok/s, 15.4 GB VRAM. Config
+  `~/.local/state/strata/launch/gsq-rco-iq3_xxs-64k.json` (written by `strata launch`); engine is the downloaded
+  q4_lite component in `~/.local/share/strata/components/`, not `terminal/engine/strata`. Source files live in the
+  hub (`/mnt/llm/newroot/new/qwen4/...-Uncensored-GSQ-RCO-IQ3_XXS/`) under names setup does not recognise, so
+  `/mnt/llm/Strata-data/models/qwen4-uncensored-iq3_xxs/` holds symlinks with the official names (shard 2 is
+  byte-identical in size to Unsloth's PLE table, `UD-Q6_K_XL-00002`). Prepared trunk view + pack: ~18 GB under
+  `/mnt/llm/Strata-data/models/qwen4-35b-a3b/prepared/` and `packs/`. IQ3_S is listed for 18 GB+ cards: skip it.
+- **flash**: Qwen3.8-Flash-Next IQ2_XS, vision on, 64K context; config `terminal/strata-iq2_xs.json`, model files in
+  `/mnt/llm/Strata-data`. Change settings with `./setup.sh --setup ...`, then restart the unit.
+- `/mnt/llm` is nearly full (~15 GB free after the Qwen4 prep): setup's disk checks fail first.
 - Holds ~39 GB RAM + ~8.5 GB VRAM while running: stop it before ComfyUI / llama-cpp work.
 - Root-level `run-iq2_xs.sh`, `strata-iq2_xs.json`, `.venv/`, `build/`, `third_party/` are leftovers of the old
   layout (gitignored or untracked); the live ones are under `terminal/`.
