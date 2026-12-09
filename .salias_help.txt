@@ -1,6 +1,6 @@
 SETUP
-  install           Refresh Python deps in .venv
-  build             Rebuild engine from source (no model start)
+  install           Refresh Python deps in terminal/.venv
+  build             Compile engine from engine/ (no model start)
   update            gitupdate from upstream + engine/deps/settings
   resetup           Change model/settings (./setup.sh --setup)
 
@@ -14,4 +14,5 @@ SERVER (strata.service, port STRATA_PORT)
 
 DEV
   mock              API server with mock engine on :8095
-  utest [module]    Python tests (all, or e.g. serve.test_server)
+  utest [path]      pytest (default terminal/tests/terminal)
+  check             Full pre-merge check (same as CI)

@@ -3,14 +3,14 @@
 # Run 'help' to see all available commands
 
 # ── Environment ──
-set -gx ENV_NAME '.venv'
+set -gx ENV_NAME 'terminal/.venv'   # upstream 0.2.16+ layout: Terminal, server and setup live in terminal/
 set -gx STRATA_PORT 8891
 
 # ── Python Environment ──
-# setup.sh creates .venv itself; install only refreshes the pinned deps.
+# setup.sh creates the venv itself; install only refreshes the pinned deps (+ pytest for utest).
 function install
     clear
-    ./$ENV_NAME/bin/python -m pip install -r requirements.txt
+    ./$ENV_NAME/bin/python -m pip install -r terminal/requirements.txt -r terminal/requirements-dev.txt
 end
 
 # ── Help ──
@@ -20,7 +20,7 @@ function help
 end
 
 # ── Engine ──
-# --update: engine + deps + model settings, never starts the model; --build: compile instead of prebuilt.
+# --update: engine + deps + model settings, never starts the model; --build: compile engine/ instead of prebuilt.
 alias build='sh ./setup.sh --update --build'
 # update: sync fork from upstream (gitupdate: main mirror ff, mryan rebased), then engine/deps/settings.
 # Not ./update.sh: its git pull would only pull origin/mryan. The service is restarted after the
@@ -45,15 +45,19 @@ alias slog='journalctl --user -u strata --no-pager -n 50'
 alias slogf='journalctl --user -u strata -f'
 alias open='xdg-open http://127.0.0.1:$STRATA_PORT'
 # Foreground run, same as the unit plus --open (hidden from help)
-alias runfg='./run-iq2_xs.sh'
+alias runfg='./terminal/run-iq2_xs.sh'
 
 # ── Dev ──
-alias mock='./$ENV_NAME/bin/python -m serve.server --engine mock --port 8095'
+alias mock='fish -c "cd terminal; ./.venv/bin/python -m serve.server --engine mock --port 8095"'
+# Args go to pytest; without a path argument it runs the Terminal + Control tests
+# (pytest from the repo root otherwise collects engine/ test files that need Metal etc.).
+# Full pre-merge check (what GitHub CI runs): check
 function utest
-    if test (count $argv) -gt 0
-        ./$ENV_NAME/bin/python -m unittest $argv -v
-    else
-        ./$ENV_NAME/bin/python -m unittest discover -s serve -t . -p 'test_*.py'
-        and ./$ENV_NAME/bin/python -m unittest discover -s tools -p 'test_*.py'
+    set -l has_path 0
+    for a in $argv
+        string match -q -- '-*' $a; or begin; test -e (string split -m1 '::' $a)[1]; and set has_path 1; end
     end
+    test $has_path -eq 1; or set -a argv terminal/tests/terminal
+    ./$ENV_NAME/bin/python -m pytest $argv
 end
+alias check='./$ENV_NAME/bin/python tools/check'
