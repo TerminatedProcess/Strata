@@ -1,0 +1,59 @@
+# Strata - Project aliases and functions
+# All commands defined here, sourced by .salias
+# Run 'help' to see all available commands
+
+# ── Environment ──
+set -gx ENV_NAME '.venv'
+set -gx STRATA_PORT 8891
+
+# ── Python Environment ──
+# setup.sh creates .venv itself; install only refreshes the pinned deps.
+function install
+    clear
+    ./$ENV_NAME/bin/python -m pip install -r requirements.txt
+end
+
+# ── Help ──
+function help
+    clear
+    sed "s/STRATA_PORT/$STRATA_PORT/" ./.salias_help.txt
+end
+
+# ── Engine ──
+# --update: engine + deps + model settings, never starts the model; --build: compile instead of prebuilt.
+alias build='sh ./setup.sh --update --build'
+# update: sync fork from upstream (gitupdate: main mirror ff, mryan rebased), then engine/deps/settings.
+# Not ./update.sh: its git pull would only pull origin/mryan. The service is restarted after the
+# engine rebuild (not by gitupdate mid-way), and only if it was already running.
+function update
+    set -l was_up 0
+    systemctl --user is-active --quiet strata; and set was_up 1
+    GITUPDATE_NO_RESTART=1 gitupdate; or return 1
+    sh ./setup.sh --update; or return 1
+    test $was_up -eq 1; and systemctl --user restart strata; and echo "strata restarted"
+end
+alias resetup='./setup.sh --setup'
+
+# ── Server (systemd strata.service) ──
+# Holds ~39 GB RAM + ~8.5 GB VRAM: stop before ComfyUI / llama.cpp work.
+alias run='systemctl --user start strata && echo "starting on :$STRATA_PORT (model load takes 1-3 min) - slogf to watch"'
+alias sstart='systemctl --user start strata'
+alias sstop='systemctl --user stop strata'
+alias srestart='systemctl --user restart strata'
+alias sstatus='systemctl --user status strata --no-pager'
+alias slog='journalctl --user -u strata --no-pager -n 50'
+alias slogf='journalctl --user -u strata -f'
+alias open='xdg-open http://127.0.0.1:$STRATA_PORT'
+# Foreground run, same as the unit plus --open (hidden from help)
+alias runfg='./run-iq2_xs.sh'
+
+# ── Dev ──
+alias mock='./$ENV_NAME/bin/python -m serve.server --engine mock --port 8095'
+function utest
+    if test (count $argv) -gt 0
+        ./$ENV_NAME/bin/python -m unittest $argv -v
+    else
+        ./$ENV_NAME/bin/python -m unittest discover -s serve -t . -p 'test_*.py'
+        and ./$ENV_NAME/bin/python -m unittest discover -s tools -p 'test_*.py'
+    end
+end
