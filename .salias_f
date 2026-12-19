@@ -30,7 +30,10 @@ function update
     systemctl --user is-active --quiet strata; and set was_up 1
     GITUPDATE_NO_RESTART=1 gitupdate; or return 1
     sh ./setup.sh --update; or return 1
-    test $was_up -eq 1; and systemctl --user restart strata; and echo "strata restarted"
+    # if/end, not `test ...; and ...`: that form returned 1 (a false failure) whenever strata was stopped
+    if test $was_up -eq 1
+        systemctl --user restart strata; and echo "strata restarted"
+    end
 end
 alias resetup='./setup.sh --setup'
 
