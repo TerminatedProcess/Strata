@@ -6,7 +6,7 @@ SETUP
 
 SERVER (strata.service, port STRATA_PORT)
   run               Start the service
-  model [name]      Show / switch model: qwen4 (default), flash
+  model [name]      Show / switch model: heretic (default), qwen4 (old IQ3_XXS), flash
   sstart/sstop      Start / stop the service
   srestart          Restart the service
   sstatus           Service status
