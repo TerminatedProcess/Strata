@@ -48,7 +48,7 @@ Project shell commands (`install`, `build`, `update`, `run`, `utest`, `check`, `
 - Runs as systemd user unit `strata.service` (Manual Start, never enabled), PortHub lease `8891 strata`, in the
   Service Dashboard's `llm-gateways` group. Unit file `~/.config/fish/systemd/user/strata.service` runs
   `terminal/serve/server.py --config ${STRATA_CONFIG}`; `~/.config/strata/active.env` picks the config. Switch with
-  salias `model heretic|qwen4|flash` (one model at a time, each needs most of the RAM).
+  salias `model heretic|flash` (one model at a time, each needs most of the RAM).
 - **heretic** (default since 2026-12-18): OS-Software `Qwen4-35B-A3B-Uncensored-Heretic-v3` UD-Q4_K_XL, installed
   with `setup.py --setup --family qwen4-35b-a3b --model UD-Q4_K_XL --gguf-dir <folder> --custom-label "Qwen4 Heretic
   v3 UD-Q4_K_XL"`. 64K context, vision on, MTP off, 129 tok/s measured (RTX 4070 Ti SUPER 16 GB, 63 GB RAM; ~5600
@@ -57,14 +57,8 @@ Project shell commands (`install`, `build`, `update`, `run`, `utest`, `check`, `
   `/mnt/llm/Strata-data/models/qwen4-heretic-v3-ud-q4_k_xl/` under Unsloth's official names (setup only accepts
   those); part 2 and the mmproj are byte-identical to Unsloth's UD-Q4_K_XL files, only part 1 is Heretic's.
   Fallback if too slow: Heretic v3 `GSQ-RCO-IQ3_XXS` (15.5 + 11.5 GB, same repo).
-- **qwen4** (old, to be deleted once heretic is confirmed): custom build "Qwen4 35B Uncensored IQ3_XXS" run as `qwen4-35b-a3b`
-  `GSQ-RCO-IQ3_XXS`, 64K context, vision on, ~160 tok/s, 15.4 GB VRAM. Config
-  `~/.local/state/strata/launch/gsq-rco-iq3_xxs-64k.json` (written by `strata launch`); engine is the downloaded
-  q4_lite component in `~/.local/share/strata/components/`, not `terminal/engine/strata`. Source files live in
-  `~/Downloads/qwen4/...-IQ3_XXS/` (all 3 files; hub copies marked for purge 2026-12-18, being replaced by Heretic v3 UD-Q4_K_XL) under names setup does not recognise, so
-  `/mnt/llm/Strata-data/models/qwen4-uncensored-iq3_xxs/` holds symlinks with the official names (shard 2 is
-  byte-identical in size to Unsloth's PLE table, `UD-Q6_K_XL-00002`). Prepared trunk view + pack: ~18 GB under
-  `/mnt/llm/Strata-data/models/qwen4-35b-a3b/prepared/` and `packs/`. IQ3_S is listed for 18 GB+ cards: skip it.
+- Old Qwen4 "Uncensored GSQ-RCO-IQ3_XXS" (default 2026-12-08..18) deleted 2026-12-18 with its prepared files, pack
+  and configs. Its hub staging copy had vanished, crash-looping the unit.
 - **flash**: Qwen3.8-Flash-Next IQ2_XS, vision on, 64K context; config `terminal/strata-iq2_xs.json`, model files in
   `/mnt/llm/Strata-data`. Change settings with `./setup.sh --setup ...`, then restart the unit.
 - `/mnt/llm`: 748 GB free on 2026-12-18 (was ~15 GB after the Qwen4 prep).

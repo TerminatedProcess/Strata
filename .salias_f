@@ -50,15 +50,13 @@ function model
     switch "$argv[1]"
         case heretic
             set cfg (pwd)/terminal/strata-qwen4-35b-a3b-custom-qwen4-heretic-v3-ud-q4-k-xl.json
-        case qwen4
-            set cfg ~/.local/state/strata/launch/gsq-rco-iq3_xxs-64k.json
         case flash
             set cfg (pwd)/terminal/strata-iq2_xs.json
         case ''
             grep STRATA_CONFIG $envf
             return
         case '*'
-            echo "usage: model [heretic|qwen4|flash]"; return 1
+            echo "usage: model [heretic|flash]"; return 1
     end
     printf '# Which Strata run config strata.service serves. Switch with the Strata salias `model` command.\nSTRATA_CONFIG=%s\n' $cfg > $envf
     echo "strata.service -> $cfg"
